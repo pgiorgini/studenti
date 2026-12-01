@@ -8,13 +8,28 @@ Web app per tenere traccia di tesisti, stagisti e dottorandi. Tutti i dati sono 
 - Aggiunta, modifica, archiviazione e ripristino
 - Link diretto alla cartella Drive di ogni studente
 
+## Fase 2: pagina dello studente
+
+Cliccando sul nome di uno studente si apre la sua pagina, con:
+
+- i dati anagrafici
+- i **meeting**, dal più recente: per ognuno note scritte nell'app, trascrizioni (file caricato o testo incollato) e altri file (slide, bozze…). Si possono aggiungere file a un meeting già registrato.
+- le **decisioni**: inserite durante il meeting o in qualsiasi momento, con la spunta per segnarle come completate
+
 ## Come sono organizzati i dati su Drive
 
 ```
 Tesisti/
   Rossi Mario (Magistrale)/
     studente.json      <- anagrafica
-    ...                <- nelle prossime fasi: meeting, decisioni, papers, tesi
+    Decisioni.md       <- elenco leggibile delle decisioni
+    decisioni.json     <- le stesse decisioni, nel formato usato dall'app
+    Meeting/
+      2026-12-01 - Revisione capitolo 2/
+        Note 2026-12-01.md
+        Trascrizione 2026-12-01.txt
+        ...file caricati
+    ...                <- nelle prossime fasi: papers, tesi
 ```
 
 L'app usa il permesso `drive.file`: vede solo le cartelle e i file che ha creato lei, non il resto del tuo Drive.

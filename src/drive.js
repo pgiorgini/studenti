@@ -3,7 +3,11 @@
 //   Tesisti/
 //     Rossi Mario (Magistrale)/
 //       studente.json      <- anagrafica
-//       ...                <- (fasi successive) meeting, decisioni, papers, tesi
+//       decisioni.json     <- elenco delle decisioni (usato dall'app)
+//       Decisioni.md       <- stesso elenco, leggibile (rigenerato a ogni modifica)
+//       Meeting/
+//         2026-12-01 - Revisione capitolo 2/
+//           Note.md, Trascrizione.txt, file caricati…
 import { getToken } from './auth'
 import { ROOT_FOLDER_NAME, tipoLabel } from './config'
 
@@ -52,14 +56,32 @@ async function createFolder(name, parentId, appProperties = {}) {
   })
 }
 
-function multipart(metadata, content) {
+// Carica un nuovo file (testo o Blob/File) con i suoi metadati.
+async function uploadFile(metadata, content, mimeType) {
   const boundary = 'studenti' + Math.random().toString(36).slice(2)
-  const body =
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(content, null, 2)}\r\n` +
-    `--${boundary}--`
-  return { body, contentType: `multipart/related; boundary=${boundary}` }
+  const type = mimeType || content?.type || 'application/octet-stream'
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ ...metadata, mimeType: type })}\r\n`,
+    `--${boundary}\r\nContent-Type: ${type}\r\n\r\n`,
+    content,
+    `\r\n--${boundary}--`,
+  ])
+  return request(`${UPLOAD}/files?uploadType=multipart&fields=${FILE_FIELDS}`, {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body,
+  })
 }
+
+async function overwriteFile(fileId, content, mimeType) {
+  return request(`${UPLOAD}/files/${fileId}?uploadType=media&fields=id`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': mimeType },
+    body: content,
+  })
+}
+
+const FILE_FIELDS = 'id,name,mimeType,parents,appProperties,webViewLink,createdTime,size'
 
 let rootIdPromise = null
 export function getRootFolderId() {
@@ -108,25 +130,17 @@ export async function createStudent(student) {
   const now = new Date().toISOString()
   const data = { ...clean(student), id: crypto.randomUUID(), creatoIl: now, aggiornatoIl: now }
   const folder = await createFolder(folderNameFor(data), rootId, { studentiApp: 'cartella-studente', studenteId: data.id })
-  const { body, contentType } = multipart(
-    { name: STUDENT_FILE, parents: [folder.id], mimeType: 'application/json', appProperties: { studentiApp: 'studente', studenteId: data.id } },
-    data,
+  const file = await uploadFile(
+    { name: STUDENT_FILE, parents: [folder.id], appProperties: { studentiApp: 'studente', studenteId: data.id } },
+    JSON.stringify(data, null, 2),
+    'application/json',
   )
-  const file = await request(`${UPLOAD}/files?uploadType=multipart&fields=id`, {
-    method: 'POST',
-    headers: { 'Content-Type': contentType },
-    body,
-  })
   return { ...data, fileId: file.id, folderId: folder.id }
 }
 
 export async function updateStudent(student) {
   const data = { ...clean(student), aggiornatoIl: new Date().toISOString() }
-  await request(`${UPLOAD}/files/${student.fileId}?uploadType=media`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data, null, 2),
-  })
+  await overwriteFile(student.fileId, JSON.stringify(data, null, 2), 'application/json')
   if (student.folderId) {
     await request(`${API}/files/${student.folderId}`, {
       method: 'PATCH',
@@ -135,6 +149,118 @@ export async function updateStudent(student) {
     })
   }
   return { ...data, fileId: student.fileId, folderId: student.folderId }
+}
+
+// ---------------------------------------------------------------------------
+// Meeting
+// Ogni meeting è una sottocartella di "Meeting/" nella cartella dello studente.
+// La data è salvata nelle appProperties, il titolo nella descrizione della cartella.
+
+const byStudent = (kind, studenteId) =>
+  `appProperties has { key='studentiApp' and value='${kind}' } and appProperties has { key='studenteId' and value='${q(studenteId)}' } and trashed=false`
+
+async function findOrCreateFolder(kind, name, parentId, studenteId) {
+  const found = await listFiles(`mimeType='${FOLDER_MIME}' and ${byStudent(kind, studenteId)}`)
+  if (found.length) return found[0].id
+  const folder = await createFolder(name, parentId, { studentiApp: kind, studenteId })
+  return folder.id
+}
+
+const meetingFolderName = (data, titolo) => `${data}${titolo ? ' - ' + titolo : ''}`.replace(/[\\/]/g, '-')
+
+export async function listMeetings(student) {
+  const [folders, files] = await Promise.all([
+    listFiles(`mimeType='${FOLDER_MIME}' and ${byStudent('meeting', student.id)}`, 'files(id,name,description,appProperties,createdTime)'),
+    listFiles(byStudent('meeting-file', student.id), `files(${FILE_FIELDS})`),
+  ])
+  return folders
+    .map((f) => ({
+      id: f.id,
+      data: f.appProperties?.data || f.createdTime.slice(0, 10),
+      titolo: f.description || '',
+      files: files.filter((x) => x.parents?.includes(f.id)).sort((a, b) => a.name.localeCompare(b.name, 'it')),
+    }))
+    .sort((a, b) => b.data.localeCompare(a.data))
+}
+
+// files: [{ file: File, tipo: 'trascrizione'|'note'|'altro' }]
+// testi: [{ name, text, tipo }] per note/trascrizioni scritte o incollate nell'app
+export async function createMeeting(student, { data, titolo, files = [], testi = [] }) {
+  const meetingRoot = await findOrCreateFolder('cartella-meeting', 'Meeting', student.folderId, student.id)
+  const folder = await request(`${API}/files?fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: meetingFolderName(data, titolo),
+      description: titolo,
+      mimeType: FOLDER_MIME,
+      parents: [meetingRoot],
+      appProperties: { studentiApp: 'meeting', studenteId: student.id, data },
+    }),
+  })
+  await addMeetingFiles(student, folder.id, { files, testi })
+  return folder.id
+}
+
+export async function addMeetingFiles(student, meetingId, { files = [], testi = [] }) {
+  const meta = (name, tipo) => ({ name, parents: [meetingId], appProperties: { studentiApp: 'meeting-file', studenteId: student.id, tipo } })
+  for (const t of testi) await uploadFile(meta(t.name, t.tipo), t.text, 'text/plain')
+  for (const f of files) await uploadFile(meta(f.file.name, f.tipo), f.file)
+}
+
+// Sposta nel cestino di Drive (recuperabile da lì per 30 giorni)
+export async function trashFile(id) {
+  await request(`${API}/files/${id}?fields=id`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ trashed: true }),
+  })
+}
+
+export async function readText(fileId) {
+  const token = await getToken()
+  const res = await fetch(`${API}/files/${fileId}?alt=media`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error(`Errore Google Drive: ${res.status}`)
+  return res.text()
+}
+
+export const isText = (f) => /^text\//.test(f.mimeType) || /\.(md|txt)$/i.test(f.name)
+
+// ---------------------------------------------------------------------------
+// Decisioni: decisioni.json (per l'app) + Decisioni.md (leggibile, per la knowledge base)
+
+async function findOne(kind, studenteId) {
+  const found = await listFiles(byStudent(kind, studenteId))
+  return found[0]?.id || null
+}
+
+export async function listDecisioni(student) {
+  const id = await findOne('decisioni', student.id)
+  if (!id) return []
+  const data = await request(`${API}/files/${id}?alt=media`)
+  return (Array.isArray(data) ? data : []).sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+}
+
+function decisioniMarkdown(student, decisioni) {
+  const righe = [...decisioni]
+    .sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+    .map((d) => `- **${d.data}**${d.fatta ? ' ✅' : ''} ${d.testo}${d.meetingTitolo ? ` _(meeting: ${d.meetingTitolo})_` : ''}`)
+  return `# Decisioni – ${student.cognome} ${student.nome}\n\n${righe.join('\n') || '_Nessuna decisione._'}\n`
+}
+
+export async function saveDecisioni(student, decisioni) {
+  const props = (kind) => ({ studentiApp: kind, studenteId: student.id })
+  const [jsonId, mdId] = await Promise.all([findOne('decisioni', student.id), findOne('decisioni-md', student.id)])
+  const json = JSON.stringify(decisioni, null, 2)
+  const md = decisioniMarkdown(student, decisioni)
+  await Promise.all([
+    jsonId
+      ? overwriteFile(jsonId, json, 'application/json')
+      : uploadFile({ name: 'decisioni.json', parents: [student.folderId], appProperties: props('decisioni') }, json, 'application/json'),
+    mdId
+      ? overwriteFile(mdId, md, 'text/markdown')
+      : uploadFile({ name: 'Decisioni.md', parents: [student.folderId], appProperties: props('decisioni-md') }, md, 'text/markdown'),
+  ])
 }
 
 export const folderUrl = (id) => `https://drive.google.com/drive/folders/${id}`

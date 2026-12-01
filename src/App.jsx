@@ -3,6 +3,9 @@ import { signIn, signOut } from './auth'
 import { listStudents, createStudent, updateStudent, folderUrl, getRootFolderId } from './drive'
 import { TIPI, tipoLabel, statoLabel, CLIENT_ID } from './config'
 import StudentForm from './StudentForm'
+import StudentPage from './StudentPage'
+
+const idFromHash = () => (location.hash.match(/^#\/studente\/(.+)$/) || [])[1] || null
 
 export default function App() {
   const [logged, setLogged] = useState(false)
@@ -15,6 +18,16 @@ export default function App() {
   const [editing, setEditing] = useState(null) // null | 'new' | student
   const [saving, setSaving] = useState(false)
   const [rootId, setRootId] = useState(null)
+  const [openId, setOpenId] = useState(idFromHash())
+
+  useEffect(() => {
+    const onHash = () => { setOpenId(idFromHash()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const apri = (s) => { location.hash = `/studente/${s.id}` }
+  const chiudi = () => { location.hash = '' }
+  const aperto = openId ? students.find((s) => s.id === openId) : null
 
   const run = async (fn) => {
     setError('')
@@ -89,6 +102,19 @@ export default function App() {
     )
   }
 
+  const modal = editing && (
+    <StudentForm initial={editing === 'new' ? null : editing} saving={saving} onSave={save} onCancel={() => !saving && setEditing(null)} />
+  )
+
+  if (aperto) {
+    return (
+      <>
+        <StudentPage key={aperto.id} student={aperto} onBack={chiudi} onEdit={() => setEditing(aperto)} />
+        {modal}
+      </>
+    )
+  }
+
   return (
     <div className="app">
       <header>
@@ -123,12 +149,13 @@ export default function App() {
           <tbody>
             {visibili.map((s) => (
               <tr key={s.fileId} className={s.stato === 'archiviato' ? 'archived' : ''}>
-                <td><strong>{s.cognome} {s.nome}</strong>{s.email && <div className="muted">{s.email}</div>}</td>
+                <td><button className="student-link" onClick={() => apri(s)}>{s.cognome} {s.nome}</button>{s.email && <div className="muted">{s.email}</div>}</td>
                 <td><span className={`badge ${s.tipo}`}>{tipoLabel(s.tipo)}</span></td>
                 <td>{s.argomento}</td>
                 <td>{s.dataInizio}</td>
                 <td>{statoLabel(s.stato)}</td>
                 <td className="row-actions">
+                  <button className="link" onClick={() => apri(s)}>Apri</button>
                   <button className="link" onClick={() => setEditing(s)}>Modifica</button>
                   <button className="link" onClick={() => archivia(s)}>{s.stato === 'archiviato' ? 'Ripristina' : 'Archivia'}</button>
                   {s.folderId && <a href={folderUrl(s.folderId)} target="_blank" rel="noreferrer">Cartella</a>}
@@ -139,7 +166,7 @@ export default function App() {
         </table>
       )}
 
-      {editing && <StudentForm initial={editing === 'new' ? null : editing} saving={saving} onSave={save} onCancel={() => !saving && setEditing(null)} />}
+      {modal}
     </div>
   )
 }
