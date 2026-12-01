@@ -19,6 +19,7 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
   const [nuovoMeeting, setNuovoMeeting] = useState(false)
   const [nuovaDecisione, setNuovaDecisione] = useState('')
   const [aperto, setAperto] = useState({}) // fileId -> testo mostrato
+  const [dropSu, setDropSu] = useState(null) // meeting su cui si sta trascinando
 
   const run = async (fn) => {
     setError('')
@@ -118,18 +119,27 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
               <h2>Meeting <span className="count">{meetings.length}</span></h2>
               <button onClick={() => setNuovoMeeting(true)} disabled={busy}>+ Nuovo meeting</button>
             </div>
+            {busy && <p className="muted">Salvataggio su Drive…</p>}
+            {meetings.length > 0 && <p className="muted small">Puoi trascinare file direttamente su un meeting per aggiungerli.</p>}
             {meetings.length === 0 && <p className="muted">Nessun meeting registrato.</p>}
             {meetings.map((m) => (
-              <article key={m.id} className="meeting">
+              <article
+                key={m.id}
+                className={`meeting${dropSu === m.id ? ' over' : ''}`}
+                onDragOver={(e) => { e.preventDefault(); setDropSu(m.id) }}
+                onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDropSu(null) }}
+                onDrop={(e) => { e.preventDefault(); setDropSu(null); if (e.dataTransfer.files.length && !busy) aggiungiFile(m.id, e.dataTransfer.files) }}
+              >
                 <div className="meeting-head">
                   <div><strong>{fmt(m.data)}</strong>{m.titolo && <> · {m.titolo}</>}</div>
                   <div className="row-actions">
                     <a href={folderUrl(m.id)} target="_blank" rel="noreferrer">Cartella</a>
-                    <label className="link file-link">+ File<input type="file" multiple hidden onChange={(e) => aggiungiFile(m.id, e.target.files)} /></label>
+                    <label className="link file-link">+ File<input type="file" multiple hidden onChange={(e) => { aggiungiFile(m.id, e.target.files); e.target.value = '' }} /></label>
                     <button className="link danger" onClick={() => eliminaMeeting(m)} disabled={busy}>Elimina</button>
                   </div>
                 </div>
-                {m.files.length === 0 && <p className="muted">Nessun file.</p>}
+                {dropSu === m.id && <div className="drop-hint">Rilascia per aggiungere i file a questo meeting</div>}
+                {m.files.length === 0 && <p className="muted">Nessun file. Trascinali qui.</p>}
                 <ul className="files">
                   {m.files.map((f) => (
                     <li key={f.id}>
