@@ -88,3 +88,6 @@ tr.archived { opacity: .55; }
 .tag.relazione { background: #dbeafe; color: #1e40af; }
 .card > .dz-wrap, .card .section-head + .dz-wrap { margin: 4px 0 12px; }
 @media (max-width: 640px) { .docs li { grid-template-columns: auto 1fr auto; } .doc-date { grid-column: 1 / -1; } }
+.sintesi { border-left: 4px solid #1d4ed8; }
+.sintesi p { margin: 6px 0; line-height: 1.5; }
+.sintesi p.avviso { color: #92400e; }

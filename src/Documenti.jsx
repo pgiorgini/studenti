@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { listDocumenti, uploadDocumenti, trashFile } from './drive'
 import DropZone from './DropZone'
 
+export const catLabelOf = (v) => CATEGORIE.find((c) => c.value === v)?.label || v
 export const CATEGORIE = [
   { value: 'tesi', label: 'Tesi' },
   { value: 'paper', label: 'Paper' },
@@ -14,8 +15,9 @@ const fmt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { day: 
 const indovina = (files) => (files.some((f) => /tesi|thesis/i.test(f.name)) ? 'tesi' : files.some((f) => /paper|article/i.test(f.name)) ? 'paper' : 'altro')
 
 // Sezione "Documenti" della pagina studente: file caricati senza passare da un meeting.
-export default function Documenti({ student }) {
+export default function Documenti({ student, onDocs }) {
   const [docs, setDocs] = useState([])
+  useEffect(() => { onDocs?.(docs) }, [docs]) // eslint-disable-line react-hooks/exhaustive-deps
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
