@@ -286,3 +286,17 @@ export async function saveDecisioni(student, decisioni) {
 }
 
 export const folderUrl = (id) => `https://drive.google.com/drive/folders/${id}`
+
+// Scarica un file come base64 (per inviare i PDF a Claude)
+export async function readBase64(fileId) {
+  const token = await getToken()
+  const res = await fetch(`${API}/files/${fileId}?alt=media`, { headers: { Authorization: `Bearer ${token}` } })
+  if (!res.ok) throw new Error(`Errore Google Drive: ${res.status}`)
+  const blob = await res.blob()
+  return new Promise((resolve, reject) => {
+    const r = new FileReader()
+    r.onload = () => resolve(String(r.result).split(',')[1])
+    r.onerror = () => reject(r.error)
+    r.readAsDataURL(blob)
+  })
+}

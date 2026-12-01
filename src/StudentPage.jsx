@@ -96,6 +96,7 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
       <header>
         <button className="link" onClick={onBack}>← Tutti gli studenti</button>
         <div className="header-actions">
+          <a href={`#/chiedi/${s.id}`}>Chiedi su {s.nome}</a>
           {s.folderId && <a href={folderUrl(s.folderId)} target="_blank" rel="noreferrer">Cartella su Drive</a>}
           <button className="secondary" onClick={onEdit}>Modifica dati</button>
         </div>

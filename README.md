@@ -17,6 +17,15 @@ Cliccando sul nome di uno studente si apre la sua pagina, con:
 - i **documenti** (versioni della tesi, paper, report…): si trascinano nella pagina senza dover registrare un meeting, con tipo, data e una nota facoltativa
 - le **decisioni**: inserite durante il meeting o in qualsiasi momento, con la spunta per segnarle come completate
 
+## Fase 3: chiedi all'archivio
+
+Il pulsante **Chiedi all'archivio** (e il link "Chiedi su …" nella pagina di uno studente) apre una pagina dove fare domande in linguaggio naturale su tutto il materiale: anagrafica, decisioni, note e trascrizioni dei meeting, note dei documenti e, se si vuole, il contenuto dei PDF (tesi, paper). Claude risponde indicando da dove prende ogni informazione, ad esempio _[Rossi Mario, meeting del 2026-11-20]_.
+
+- Serve una **chiave API di Anthropic** (a pagamento): si crea su https://console.anthropic.com/settings/keys dopo aver aggiunto un credito in Billing. Si inserisce una volta nella pagina e resta salvata solo in quel browser.
+- Non c'è un server: l'app legge il materiale da Drive e lo invia direttamente a Claude (modello Claude Opus 5.5) insieme alla domanda. Il costo dipende dalla dimensione dell'archivio e viene mostrato prima e dopo ogni risposta; le domande successive entro 5 minuti costano molto meno grazie alla cache.
+- Se l'archivio supera circa 900.000 token, l'app chiede di restringere a un singolo studente o di escludere i PDF.
+- Privacy: i testi vengono inviati ad Anthropic solo quando si fa una domanda; via API non sono usati per addestrare i modelli.
+
 ## Come sono organizzati i dati su Drive
 
 ```
