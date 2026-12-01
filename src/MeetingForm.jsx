@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DropZone from './DropZone'
 
 const oggi = () => new Date().toISOString().slice(0, 10)
 
@@ -38,15 +39,11 @@ export default function MeetingForm({ onSave, onCancel, saving }) {
           <label>Data *<input type="date" required value={data} onChange={(e) => setData(e.target.value)} /></label>
           <label>Titolo / argomento<input value={titolo} onChange={(e) => setTitolo(e.target.value)} placeholder="es. Revisione capitolo 2" autoFocus /></label>
           <label className="wide">Note del meeting<textarea rows={5} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Cosa vi siete detti, prossimi passi…" /></label>
-          <label className="wide">Trascrizione: carica file (.txt, .docx, .pdf…)
-            <input type="file" multiple onChange={(e) => setTrascrizioni([...e.target.files])} />
-          </label>
+          <DropZone label="Trascrizione" hint=".txt, .docx, .pdf, .vtt…" files={trascrizioni} onChange={setTrascrizioni} />
           <label className="wide">…oppure incolla il testo della trascrizione
             <textarea rows={3} value={trascrizioneTesto} onChange={(e) => setTrascrizioneTesto(e.target.value)} />
           </label>
-          <label className="wide">Altri file (slide, bozze, appunti scansionati…)
-            <input type="file" multiple onChange={(e) => setAltri([...e.target.files])} />
-          </label>
+          <DropZone label="Altri file" hint="slide, bozze, appunti scansionati…" files={altri} onChange={setAltri} />
           <label className="wide">Decisioni prese (una per riga)
             <textarea rows={3} value={decisioni} onChange={(e) => setDecisioni(e.target.value)} placeholder={'Consegnare bozza capitolo 2 entro il 15\nUsare il dataset X'} />
           </label>
