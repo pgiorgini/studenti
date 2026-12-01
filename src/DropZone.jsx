@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 
 // Riquadro dove trascinare i file (o cliccare per sceglierli).
 // files: elenco attuale di File; onChange(nuovoElenco)
-export default function DropZone({ label, hint, files, onChange }) {
+export default function DropZone({ label, hint, text, files, onChange }) {
   const [over, setOver] = useState(false)
   const input = useRef(null)
   const aggiungi = (list) => {
@@ -12,7 +12,7 @@ export default function DropZone({ label, hint, files, onChange }) {
 
   return (
     <div className="wide dz-wrap">
-      <span className="dz-label">{label}</span>
+      {label && <span className="dz-label">{label}</span>}
       <div
         className={`dropzone${over ? ' over' : ''}`}
         onClick={() => input.current.click()}
@@ -21,7 +21,7 @@ export default function DropZone({ label, hint, files, onChange }) {
         onDrop={(e) => { e.preventDefault(); setOver(false); aggiungi(e.dataTransfer.files) }}
       >
         <input ref={input} type="file" multiple hidden onChange={(e) => { aggiungi(e.target.files); e.target.value = '' }} />
-        <div>Trascina qui i file oppure <span className="dz-click">clicca per sceglierli</span></div>
+        <div>{text || 'Trascina qui i file'} oppure <span className="dz-click">clicca per sceglierli</span></div>
         {hint && <div className="muted">{hint}</div>}
       </div>
       {files.length > 0 && (

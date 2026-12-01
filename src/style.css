@@ -77,3 +77,14 @@ tr.archived { opacity: .55; }
 .meeting.over { outline: 2px dashed #1d4ed8; outline-offset: 2px; background: #eff6ff; border-radius: 6px; }
 .drop-hint { color: #1d4ed8; font-weight: 600; margin: 6px 0; }
 .small { font-size: 13px; margin: 0 0 4px; }
+.card > .dz-wrap { margin: 4px 0 12px; }
+.doc-form { border: 1px solid #dbeafe; background: #f8fbff; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+.doc-form .dz-wrap { margin-bottom: 10px; }
+.docs { list-style: none; padding: 0; margin: 8px 0 0; }
+.docs li { display: grid; grid-template-columns: 100px auto 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid #eef1f4; }
+.doc-date { font-size: 13px; padding-top: 2px; }
+.tag.tesi { background: #fae8ff; color: #86198f; }
+.tag.paper { background: #fef3c7; color: #92400e; }
+.tag.relazione { background: #dbeafe; color: #1e40af; }
+.card > .dz-wrap, .card .section-head + .dz-wrap { margin: 4px 0 12px; }
+@media (max-width: 640px) { .docs li { grid-template-columns: auto 1fr auto; } .doc-date { grid-column: 1 / -1; } }
