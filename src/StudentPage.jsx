@@ -7,6 +7,7 @@ import { tipoLabel, statoLabel } from './config'
 import MeetingForm from './MeetingForm'
 import DropZone from './DropZone'
 import Documenti from './Documenti'
+import Sintesi from './Sintesi'
 
 const TIPO_FILE = { trascrizione: 'Trascrizione', note: 'Note', altro: 'File' }
 const oggi = () => new Date().toISOString().slice(0, 10)
@@ -15,6 +16,7 @@ const fmt = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { 
 export default function StudentPage({ student: s, onBack, onEdit }) {
   const [meetings, setMeetings] = useState([])
   const [decisioni, setDecisioni] = useState([])
+  const [docs, setDocs] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -114,7 +116,9 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
       </section>
 
       {error && <p className="error">{error}</p>}
-      <Documenti student={s} />
+      {!loading && docs && <Sintesi student={s} meetings={meetings} decisioni={decisioni} docs={docs} />}
+
+      <Documenti student={s} onDocs={setDocs} />
 
       {loading ? <p>Caricamento da Drive…</p> : (
         <div className="columns">
