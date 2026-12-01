@@ -77,3 +77,4 @@ tr.archived { opacity: .55; }
 .meeting.over { outline: 2px dashed #1d4ed8; outline-offset: 2px; background: #eff6ff; border-radius: 6px; }
 .drop-hint { color: #1d4ed8; font-weight: 600; margin: 6px 0; }
 .small { font-size: 13px; margin: 0 0 4px; }
+.card > .dz-wrap { margin: 4px 0 12px; }

@@ -5,6 +5,7 @@ import {
 } from './drive'
 import { tipoLabel, statoLabel } from './config'
 import MeetingForm from './MeetingForm'
+import DropZone from './DropZone'
 
 const TIPO_FILE = { trascrizione: 'Trascrizione', note: 'Note', altro: 'File' }
 const oggi = () => new Date().toISOString().slice(0, 10)
@@ -16,7 +17,7 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [nuovoMeeting, setNuovoMeeting] = useState(false)
+  const [nuovoMeeting, setNuovoMeeting] = useState(null) // null | { files: [...] }
   const [nuovaDecisione, setNuovaDecisione] = useState('')
   const [aperto, setAperto] = useState({}) // fileId -> testo mostrato
   const [dropSu, setDropSu] = useState(null) // meeting su cui si sta trascinando
@@ -52,7 +53,7 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
         ...m.decisioni.map((testo) => ({ id: crypto.randomUUID(), data: m.data, testo, meetingId, meetingTitolo: m.titolo || fmt(m.data), fatta: false })),
       ])
     }
-    setNuovoMeeting(false)
+    setNuovoMeeting(null)
     setMeetings(await listMeetings(s))
   })
 
@@ -117,10 +118,16 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
           <section className="card">
             <div className="section-head">
               <h2>Meeting <span className="count">{meetings.length}</span></h2>
-              <button onClick={() => setNuovoMeeting(true)} disabled={busy}>+ Nuovo meeting</button>
+              <button onClick={() => setNuovoMeeting({ files: [] })} disabled={busy}>+ Nuovo meeting</button>
             </div>
             {busy && <p className="muted">Salvataggio su Drive…</p>}
             {meetings.length > 0 && <p className="muted small">Puoi trascinare file direttamente su un meeting per aggiungerli.</p>}
+            <DropZone
+              label=""
+              files={[]}
+              text="Trascina qui la trascrizione, le note o altri file per registrare un nuovo meeting"
+              onChange={(files) => setNuovoMeeting({ files })}
+            />
             {meetings.length === 0 && <p className="muted">Nessun meeting registrato.</p>}
             {meetings.map((m) => (
               <article
@@ -180,7 +187,7 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
         </div>
       )}
 
-      {nuovoMeeting && <MeetingForm saving={busy} onSave={salvaMeeting} onCancel={() => !busy && setNuovoMeeting(false)} />}
+      {nuovoMeeting && <MeetingForm initialFiles={nuovoMeeting.files} saving={busy} onSave={salvaMeeting} onCancel={() => !busy && setNuovoMeeting(null)} />}
     </div>
   )
 }

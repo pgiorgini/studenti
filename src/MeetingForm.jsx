@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import DropZone from './DropZone'
 
+// File trascinati sulla pagina: quelli di testo vanno tra le trascrizioni, il resto tra gli altri file
+const sembraTrascrizione = (f) => /trascri|transcri/i.test(f.name) || /\.(txt|vtt|srt|docx?|md)$/i.test(f.name)
+
 const oggi = () => new Date().toISOString().slice(0, 10)
 
 // Form per un nuovo meeting: data, titolo, note scritte, trascrizione (file o testo incollato),
 // altri file e decisioni prese (una per riga).
-export default function MeetingForm({ onSave, onCancel, saving }) {
+export default function MeetingForm({ onSave, onCancel, saving, initialFiles = [] }) {
   const [data, setData] = useState(oggi())
   const [titolo, setTitolo] = useState('')
   const [note, setNote] = useState('')
   const [trascrizioneTesto, setTrascrizioneTesto] = useState('')
-  const [trascrizioni, setTrascrizioni] = useState([])
-  const [altri, setAltri] = useState([])
+  const [trascrizioni, setTrascrizioni] = useState(initialFiles.filter(sembraTrascrizione))
+  const [altri, setAltri] = useState(initialFiles.filter((f) => !sembraTrascrizione(f)))
   const [decisioni, setDecisioni] = useState('')
 
   const submit = (e) => {
