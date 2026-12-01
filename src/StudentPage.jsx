@@ -6,6 +6,7 @@ import {
 import { tipoLabel, statoLabel } from './config'
 import MeetingForm from './MeetingForm'
 import DropZone from './DropZone'
+import Documenti from './Documenti'
 
 const TIPO_FILE = { trascrizione: 'Trascrizione', note: 'Note', altro: 'File' }
 const oggi = () => new Date().toISOString().slice(0, 10)
@@ -113,6 +114,8 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
       </section>
 
       {error && <p className="error">{error}</p>}
+      <Documenti student={s} />
+
       {loading ? <p>Caricamento da Drive…</p> : (
         <div className="columns">
           <section className="card">
@@ -123,9 +126,8 @@ export default function StudentPage({ student: s, onBack, onEdit }) {
             {busy && <p className="muted">Salvataggio su Drive…</p>}
             {meetings.length > 0 && <p className="muted small">Puoi trascinare file direttamente su un meeting per aggiungerli.</p>}
             <DropZone
-              label=""
               files={[]}
-              text="Trascina qui la trascrizione, le note o altri file per registrare un nuovo meeting"
+              text="Trascina qui la trascrizione o le note di un meeting"
               onChange={(files) => setNuovoMeeting({ files })}
             />
             {meetings.length === 0 && <p className="muted">Nessun meeting registrato.</p>}

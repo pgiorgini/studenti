@@ -14,6 +14,7 @@ Cliccando sul nome di uno studente si apre la sua pagina, con:
 
 - i dati anagrafici
 - i **meeting**, dal più recente: per ognuno note scritte nell'app, trascrizioni (file caricato o testo incollato) e altri file (slide, bozze…). Si possono aggiungere file a un meeting già registrato.
+- i **documenti** (versioni della tesi, paper, report…): si trascinano nella pagina senza dover registrare un meeting, con tipo, data e una nota facoltativa
 - le **decisioni**: inserite durante il meeting o in qualsiasi momento, con la spunta per segnarle come completate
 
 ## Come sono organizzati i dati su Drive
@@ -24,6 +25,7 @@ Tesisti/
     studente.json      <- anagrafica
     Decisioni.md       <- elenco leggibile delle decisioni
     decisioni.json     <- le stesse decisioni, nel formato usato dall'app
+    Documenti/         <- tesi, paper e altri file (la nota è nella descrizione del file)
     Meeting/
       2026-12-01 - Revisione capitolo 2/
         Note 2026-12-01.md

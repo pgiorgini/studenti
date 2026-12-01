@@ -5,6 +5,7 @@
 //       studente.json      <- anagrafica
 //       decisioni.json     <- elenco delle decisioni (usato dall'app)
 //       Decisioni.md       <- stesso elenco, leggibile (rigenerato a ogni modifica)
+//       Documenti/         <- tesi, paper e altri file caricati fuori dai meeting
 //       Meeting/
 //         2026-12-01 - Revisione capitolo 2/
 //           Note.md, Trascrizione.txt, file caricati…
@@ -225,6 +226,27 @@ export async function readText(fileId) {
 }
 
 export const isText = (f) => /^text\//.test(f.mimeType) || /\.(md|txt)$/i.test(f.name)
+
+// ---------------------------------------------------------------------------
+// Documenti: file caricati senza un meeting (versioni della tesi, paper…).
+// La nota di testo è salvata nella descrizione del file, visibile anche su Drive.
+
+export async function listDocumenti(student) {
+  const files = await listFiles(byStudent('documento', student.id), `files(${FILE_FIELDS},description)`)
+  return files
+    .map((f) => ({ ...f, data: f.appProperties?.data || f.createdTime.slice(0, 10), categoria: f.appProperties?.categoria || 'altro' }))
+    .sort((a, b) => b.data.localeCompare(a.data) || b.createdTime.localeCompare(a.createdTime))
+}
+
+export async function uploadDocumenti(student, { files, categoria, data, nota }) {
+  const folderId = await findOrCreateFolder('cartella-documenti', 'Documenti', student.folderId, student.id)
+  for (const file of files) {
+    await uploadFile(
+      { name: file.name, parents: [folderId], description: nota || undefined, appProperties: { studentiApp: 'documento', studenteId: student.id, categoria, data } },
+      file,
+    )
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Decisioni: decisioni.json (per l'app) + Decisioni.md (leggibile, per la knowledge base)
