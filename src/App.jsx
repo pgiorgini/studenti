@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { signIn, signOut } from './auth'
 import { listStudents, createStudent, updateStudent, folderUrl, getRootFolderId } from './drive'
 import { TIPI, tipoLabel, statoLabel, CLIENT_ID } from './config'
 import StudentForm from './StudentForm'
 import StudentPage from './StudentPage'
+// caricata solo quando serve: contiene la libreria di Claude
+const Chiedi = lazy(() => import('./Chiedi'))
 
 const idFromHash = () => (location.hash.match(/^#\/studente\/(.+)$/) || [])[1] || null
+// #/chiedi oppure #/chiedi/<id studente>
+const chiediFromHash = () => { const m = location.hash.match(/^#\/chiedi(?:\/(.+))?$/); return m ? (m[1] || 'tutti') : null }
 
 export default function App() {
   const [logged, setLogged] = useState(false)
@@ -19,9 +23,10 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [rootId, setRootId] = useState(null)
   const [openId, setOpenId] = useState(idFromHash())
+  const [chiediSu, setChiediSu] = useState(chiediFromHash())
 
   useEffect(() => {
-    const onHash = () => { setOpenId(idFromHash()); window.scrollTo(0, 0) }
+    const onHash = () => { setOpenId(idFromHash()); setChiediSu(chiediFromHash()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -106,6 +111,15 @@ export default function App() {
     <StudentForm initial={editing === 'new' ? null : editing} saving={saving} onSave={save} onCancel={() => !saving && setEditing(null)} />
   )
 
+  if (chiediSu) {
+    if (loading) return <div className="app"><p>Caricamento da Drive…</p></div>
+    return (
+      <Suspense fallback={<div className="app"><p>Caricamento…</p></div>}>
+        <Chiedi key={chiediSu} students={students} studenteIniziale={chiediSu} onBack={chiudi} />
+      </Suspense>
+    )
+  }
+
   if (aperto) {
     return (
       <>
@@ -120,6 +134,7 @@ export default function App() {
       <header>
         <h1>Studenti</h1>
         <div className="header-actions">
+          <button onClick={() => { location.hash = '/chiedi' }}>Chiedi all'archivio</button>
           {rootId && <a href={folderUrl(rootId)} target="_blank" rel="noreferrer">Apri cartella su Drive</a>}
           <button className="secondary" onClick={() => { signOut(); setLogged(false); setStudents([]) }}>Esci</button>
         </div>

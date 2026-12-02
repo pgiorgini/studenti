@@ -91,3 +91,18 @@ tr.archived { opacity: .55; }
 .sintesi { border-left: 4px solid #1d4ed8; }
 .sintesi p { margin: 6px 0; line-height: 1.5; }
 .sintesi p.avviso { color: #92400e; }
+.chiedi h1 { margin: 16px 0 4px; }
+.chiedi-opzioni { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.chiedi-opzioni > label:first-child { display: flex; gap: 8px; align-items: center; }
+.chiedi-opzioni select { width: auto; max-width: 280px; }
+.esempi { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.esempi p { flex-basis: 100%; margin: 0; }
+.turno { border-top: 1px solid #eef1f4; padding: 12px 0; }
+.turno:first-child { border-top: none; padding-top: 0; }
+.domanda { font-weight: 600; background: #eff6ff; border-radius: 8px; padding: 8px 12px; display: inline-block; }
+.risposta { line-height: 1.55; margin-top: 8px; }
+.risposta p { margin: 6px 0; }
+.risposta ul { margin: 6px 0; padding-left: 22px; }
+.costo { margin: 4px 0 0; }
+.chiedi-form { margin-top: 12px; align-items: stretch; }
+.chiedi-form textarea { resize: vertical; }
