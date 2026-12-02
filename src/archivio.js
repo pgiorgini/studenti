@@ -172,9 +172,9 @@ export async function chiedi({ archivio, storia, domanda, onText }) {
 export function messaggioErrore(e) {
   if (e instanceof Anthropic.AuthenticationError) return 'Chiave API non valida. Controllala nelle impostazioni qui sotto.'
   if (e instanceof Anthropic.PermissionDeniedError) return 'La chiave API non ha i permessi necessari.'
-  if (e instanceof Anthropic.RateLimitError) return 'Troppe richieste in poco tempo, o credito esaurito. Riprova tra un minuto o controlla il credito su console.anthropic.com.'
+  if (e instanceof Anthropic.RateLimitError) return 'Troppe richieste in poco tempo, o credito esaurito. Riprova tra un minuto o controlla il credito su platform.claude.com.'
   if (e instanceof Anthropic.BadRequestError) {
-    if (/credit balance/i.test(e.message)) return 'Credito API esaurito: ricaricalo su console.anthropic.com (Billing).'
+    if (/credit balance/i.test(e.message)) return 'Credito API esaurito: ricaricalo su platform.claude.com (Billing).'
     return `Richiesta non valida: ${e.message}`
   }
   if (e instanceof Anthropic.APIConnectionError) return 'Impossibile contattare Claude. Controlla la connessione.'

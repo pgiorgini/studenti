@@ -113,7 +113,7 @@ export default function Chiedi({ students, studenteIniziale, onBack }) {
           <h2>Chiave API Claude</h2>
           {chiave
             ? <p>Chiave salvata in questo browser (termina con <code>…{chiave.slice(-4)}</code>). <button className="link danger" onClick={() => { setApiKey(''); setChiave('') }}>Rimuovi</button></p>
-            : <p className="muted">Per usare questa funzione serve una chiave API di Anthropic. Si crea su <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">console.anthropic.com</a> (Settings → API keys), dopo aver aggiunto un credito in Billing.</p>}
+            : <p className="muted">Per usare questa funzione serve una chiave API di Anthropic. Si crea su <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">platform.claude.com</a> (Settings → API keys), dopo aver aggiunto un credito in Billing.</p>}
           <form className="inline-form" onSubmit={salvaChiave}>
             <input type="password" value={chiaveInput} onChange={(e) => setChiaveInput(e.target.value)} placeholder="sk-ant-…" autoComplete="off" />
             <button type="submit" disabled={!chiaveInput.trim()}>{chiave ? 'Sostituisci' : 'Salva'}</button>
